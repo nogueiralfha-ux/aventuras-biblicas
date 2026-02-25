@@ -4,7 +4,7 @@ import {
   CheckCircle2, Lock, BookOpen, Lightbulb, Search, ArrowRight,
   Settings, Trash2, LineChart, Store, Sprout, Map as MapIcon,
   ShoppingCart, Coins, HelpCircle, Compass, CreditCard, ShieldCheck,
-  Anchor, Sword, Scroll, Gem, PartyPopper, MousePointer2
+  Anchor, Sword, Scroll, Gem, PartyPopper, MousePointer2, Sprout as Seedling
 } from 'lucide-react';
 
 // ==========================================
@@ -24,6 +24,7 @@ const CHECKOUT_LINKS = {
 
 const FREE_LEVEL_LIMIT = 3; 
 const FREE_AVATAR_SELECTION_LIMIT = 3; 
+const GROWTH_TIME = 5; // Segundos para algo crescer na aldeia
 
 // ==========================================
 // DADOS DO JOGO BÍBLICO
@@ -79,13 +80,15 @@ const SHOP_ITEMS = [
   { id: 'grape', name: 'Videira', emoji: '🍇', price: 20, type: 'plant' },
   { id: 'tree', name: 'Figueira', emoji: '🌳', price: 30, type: 'plant' },
   { id: 'sheep', name: 'Ovelha', emoji: '🐑', price: 50, type: 'animal' },
-  { id: 'servants', name: 'Servos', emoji: '🧑‍🌾', price: 80, type: 'helper', desc: '+Lenha passiva' }, 
-  { id: 'house', name: 'Casa', emoji: '🏠', price: 50, costWood: 15, type: 'structure', desc: 'Exige Lenha' }, 
+  { id: 'servants', name: 'Servos', emoji: '🧑‍🌾', price: 80, type: 'helper' }, 
+  { id: 'house', name: 'Casa', emoji: '🏠', price: 50, costWood: 15, type: 'structure' }, 
   { id: 'harvest', name: 'Colher', emoji: '🧺', price: 0, type: 'tool' }, 
 ];
 
 const MARKET_ITEMS = [
-  { id: 'fruit', name: 'Frutas', emoji: '🍎', buy: 10, sell: 5 },
+  { id: 'wheat', name: 'Trigo', emoji: '🌾', buy: 15, sell: 10 },
+  { id: 'grape', name: 'Uvas', emoji: '🍇', buy: 30, sell: 20 },
+  { id: 'wool', name: 'Lã', emoji: '🧶', buy: 60, sell: 40 },
   { id: 'wood', name: 'Lenha', emoji: '🪵', buy: 20, sell: 10 },
   { id: 'meat', name: 'Carne', emoji: '🥩', buy: 50, sell: 25 },
   { id: 'gold', name: 'Ouro', emoji: '🪙', buy: 400, sell: 200 },
@@ -93,11 +96,11 @@ const MARKET_ITEMS = [
 
 const JOURNEY_STAGES = [
   { id: 0, name: 'Ur dos Caldeus', desc: 'A tua terra natal. Deus chama-te para uma nova terra.', cost: null },
-  { id: 1, name: 'Harã', desc: 'A primeira paragem na longa viagem.', cost: { coins: 50, fruit: 5 } },
-  { id: 2, name: 'Canaã', desc: 'A Terra Prometida! A viagem requer mantimentos.', cost: { coins: 80, fruit: 10, wood: 5 } },
-  { id: 3, name: 'Egito', desc: 'Houve fome em Canaã, precisas de descer ao Egito.', cost: { coins: 120, fruit: 15, meat: 10 } },
-  { id: 4, name: 'Betel', desc: 'O regresso com grande riqueza e promessas.', cost: { coins: 200, fruit: 20, wood: 15 } },
-  { id: 5, name: 'Hebrom', desc: 'Estabeleces-te junto aos carvalhais de Manre.', cost: { coins: 500, fruit: 30, meat: 20 } }
+  { id: 1, name: 'Harã', desc: 'A primeira paragem na longa viagem.', cost: { coins: 50, wheat: 5 } },
+  { id: 2, name: 'Canaã', desc: 'A Terra Prometida! A viagem requer mantimentos.', cost: { coins: 80, wheat: 10, wood: 5 } },
+  { id: 3, name: 'Egito', desc: 'Houve fome em Canaã, precisas de descer ao Egito.', cost: { coins: 120, grape: 15, meat: 10 } },
+  { id: 4, name: 'Betel', desc: 'O regresso com grande riqueza e promessas.', cost: { coins: 200, grape: 20, wood: 15 } },
+  { id: 5, name: 'Hebrom', desc: 'Estabeleces-te junto aos carvalhais de Manre.', cost: { coins: 500, wool: 30, meat: 20 } }
 ];
 
 const getStorage = (key, defaultVal) => {
@@ -119,11 +122,10 @@ export default function App() {
   const [versesRead, setVersesRead] = useState(() => getStorage('ab_verses', 0));
   const [gardenGrid, setGardenGrid] = useState(() => getStorage('ab_garden', Array(30).fill(null)));
   const [activeTool, setActiveTool] = useState(null); 
-  const [inventory, setInventory] = useState(() => getStorage('ab_inventory', { fruit: 0, wood: 0, meat: 0, gold: 0, horse: 0, camel: 0 }));
+  const [inventory, setInventory] = useState(() => getStorage('ab_inventory', { wheat: 0, grape: 0, wool: 0, wood: 0, meat: 0, gold: 0 }));
   const [journeyStep, setJourneyStep] = useState(() => getStorage('ab_journey', 0));
   const [screen, setScreen] = useState(avatar ? 'map' : 'avatar'); 
 
-  // TRACKING DE SELEÇÃO DE AVATARES NO PLANO GRÁTIS
   const [selectedAvatarIds, setSelectedAvatarIds] = useState(() => getStorage('ab_selected_ids', []));
 
   const gridRef = useRef(gardenGrid);
@@ -143,14 +145,28 @@ export default function App() {
     localStorage.setItem('ab_selected_ids', JSON.stringify(selectedAvatarIds));
   }, [userPlan, avatar, coins, totalStars, levels, versesRead, gardenGrid, inventory, journeyStep, selectedAvatarIds]);
   
-  // TIMER PASSIVO
+  // TIMER DE CRESCIMENTO E PRODUÇÃO PASSIVA
   useEffect(() => {
     const interval = setInterval(() => {
-      const servantsCount = gridRef.current.filter(item => item === '🧑‍🌾').length;
+      // 1. Servos produzem madeira
+      const servantsCount = gridRef.current.filter(item => item?.id === 'servants').length;
       if (servantsCount > 0) {
         setInventory(prev => ({ ...prev, wood: prev.wood + servantsCount }));
       }
-    }, 5000); 
+
+      // 2. Plantas crescem
+      setGardenGrid(prevGrid => {
+        return prevGrid.map(plot => {
+          if (plot && plot.growing && plot.age < GROWTH_TIME) {
+            return { ...plot, age: plot.age + 1 };
+          }
+          if (plot && plot.growing && plot.age >= GROWTH_TIME) {
+            return { ...plot, growing: false }; // Planta madura!
+          }
+          return plot;
+        });
+      });
+    }, 1000); 
     return () => clearInterval(interval);
   }, []);
 
@@ -184,8 +200,6 @@ export default function App() {
 
   const handleSelectAvatar = (a) => {
     playSound('flip');
-
-    // BLOQUEIO: Limite de 3 trocas no plano grátis
     if (userPlan === 'Grátis') {
         if (!selectedAvatarIds.includes(a.id)) {
             if (selectedAvatarIds.length >= FREE_AVATAR_SELECTION_LIMIT) {
@@ -196,17 +210,8 @@ export default function App() {
             setSelectedAvatarIds([...selectedAvatarIds, a.id]);
         }
     }
-
-    const hasAccess = 
-      a.plan === 'Grátis' || 
-      userPlan === 'VIP' || 
-      (userPlan === 'PRO' && a.plan !== 'VIP');
-
-    if (hasAccess) {
-      setAvatar(a);
-    } else {
-      setScreen('paywall');
-    }
+    const hasAccess = a.plan === 'Grátis' || userPlan === 'VIP' || (userPlan === 'PRO' && a.plan !== 'VIP');
+    if (hasAccess) setAvatar(a); else setScreen('paywall');
   };
 
   const handleCheckout = (planName, checkoutUrl) => {
@@ -218,13 +223,11 @@ export default function App() {
   };
 
   const startLevel = (levelData) => {
-    // BLOQUEIO: Limite de 3 fases no grátis
     if (userPlan === 'Grátis' && levelData.id > FREE_LEVEL_LIMIT) {
       playSound('error');
       setScreen('paywall');
       return;
     }
-
     playSound('flip');
     setActiveLevelDetails(levelData);
     let pairCount = levelData.difficulty === 'Fácil' ? 3 : levelData.difficulty === 'Médio' ? 4 : 6;
@@ -321,23 +324,28 @@ export default function App() {
     setScreen('map');
   };
 
+  // --- LÓGICA DA ALDEIA (PLANTAR E COLHER) ---
   const handleGridClick = (index) => {
     if (!activeTool) return;
+
     if (activeTool.id === 'harvest') {
-      if (gardenGrid[index]) {
+      const plot = gardenGrid[index];
+      if (plot && !plot.growing) { // Só colhe se não estiver a crescer
         playSound('plant');
-        const itemEmoji = gardenGrid[index];
         const newGrid = [...gardenGrid];
         newGrid[index] = null;
         setGardenGrid(newGrid);
+
         setInventory(prev => {
           const newInv = { ...prev };
-          if (itemEmoji === '🌾') newInv.fruit += 3; 
-          if (itemEmoji === '🍇') newInv.fruit += 6; 
-          if (itemEmoji === '🌳') newInv.wood += 4;  
-          if (itemEmoji === '🐑') newInv.meat += 3;  
+          if (plot.id === 'wheat') newInv.wheat += 5; 
+          if (plot.id === 'grape') newInv.grape += 8; 
+          if (plot.id === 'tree') newInv.wood += 4;  
+          if (plot.id === 'sheep') newInv.wool += 3;  
           return newInv;
         });
+      } else if (plot && plot.growing) {
+        alert("Ainda está a crescer! Espera mais um pouco.");
       }
     } else {
       if (!gardenGrid[index]) {
@@ -347,8 +355,16 @@ export default function App() {
           playSound('plant');
           setCoins(prev => prev - costCoins);
           if (costWood > 0) setInventory(prev => ({ ...prev, wood: prev.wood - costWood }));
+          
           const newGrid = [...gardenGrid];
-          newGrid[index] = activeTool.emoji;
+          // Se for servo ou casa, não precisa de "crescer"
+          const needsGrowth = activeTool.type === 'plant' || activeTool.type === 'animal';
+          newGrid[index] = { 
+            id: activeTool.id, 
+            emoji: activeTool.emoji, 
+            growing: needsGrowth, 
+            age: 0 
+          };
           setGardenGrid(newGrid);
         } else {
           playSound('error');
@@ -381,18 +397,23 @@ export default function App() {
     const cost = nextStage.cost;
     let canAfford = true;
     if (cost.coins && coins < cost.coins) canAfford = false;
-    if (cost.fruit && inventory.fruit < cost.fruit) canAfford = false;
+    if (cost.wheat && inventory.wheat < cost.wheat) canAfford = false;
+    if (cost.grape && inventory.grape < cost.grape) canAfford = false;
+    if (cost.wool && inventory.wool < cost.wool) canAfford = false;
     if (cost.wood && inventory.wood < cost.wood) canAfford = false;
+    
     if (canAfford) {
       playSound('win');
       if (cost.coins) setCoins(prev => prev - cost.coins);
       setInventory(prev => ({
         ...prev,
-        fruit: prev.fruit - (cost.fruit || 0),
+        wheat: prev.wheat - (cost.wheat || 0),
+        grape: prev.grape - (cost.grape || 0),
+        wool: prev.wool - (cost.wool || 0),
         wood: prev.wood - (cost.wood || 0),
       }));
       setJourneyStep(prev => prev + 1);
-    } else alert("Faltam recursos para viajar!");
+    } else alert("Faltam recursos para viajar! Vai colher na aldeia.");
   };
 
   // RENDERS
@@ -403,10 +424,10 @@ export default function App() {
           <button onClick={() => { playSound('flip'); setScreen('avatar'); }} className="absolute top-6 right-6 bg-indigo-500 hover:bg-indigo-400 p-2 rounded-full text-white transition-colors"><X size={24} /></button>
           <div className="w-20 h-20 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-white shadow-lg"><Crown size={40} className="text-yellow-700" /></div>
           <h1 className="text-3xl md:text-4xl font-black text-white mb-2 uppercase">
-            Limite Grátis Alcançado!
+            {userPlan === 'Grátis' ? "Limite Grátis Alcançado!" : "Subscrição Necessária"}
           </h1>
           <p className="text-indigo-200 text-lg font-medium max-w-xl mx-auto leading-tight">
-            Chegaste ao fim do teu teste. Escolhe um plano para continuares a escolher novos heróis e libertares as fases finais do mapa!
+            Para continuares a escolher novos heróis e libertares as fases finais do mapa, escolhe um plano seguro para o teu filho!
           </p>
         </div>
         <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -439,7 +460,7 @@ export default function App() {
         </div>
         <h1 className="text-4xl md:text-5xl font-black text-sky-800 mb-2 mt-6 uppercase leading-none">Escolhe o teu Herói!</h1>
         <p className="text-sky-600 mb-8 font-medium">
-            {userPlan === 'Grátis' ? `Podes testar mais ${Math.max(0, FREE_AVATAR_SELECTION_LIMIT - selectedAvatarIds.length)} heróis diferentes.` : 'Acesso ilimitado a todos os heróis!'}
+            {userPlan === 'Grátis' ? `Ainda podes testar mais ${Math.max(0, FREE_AVATAR_SELECTION_LIMIT - selectedAvatarIds.length)} heróis diferentes.` : 'Acesso ilimitado a todos os heróis!'}
         </p>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {['Grátis', 'PRO', 'VIP'].map(plan => (
@@ -509,7 +530,6 @@ export default function App() {
                 const isPremiumLock = userPlan === 'Grátis' && level.id > FREE_LEVEL_LIMIT;
                 return (
                   <div key={level.id} className={`relative flex flex-col items-center ${index % 2 === 0 ? 'self-start ml-12 md:ml-20' : 'self-end mr-12 md:mr-20'}`}>
-                    {/* ETIQUETA DA FASE - AGORA MAIS VISÍVEL */}
                     <div className="bg-white px-5 py-2 rounded-2xl border-4 border-slate-300 shadow-xl mb-3 text-[14px] font-black uppercase text-slate-800 tracking-tighter min-w-[160px] text-center transform -rotate-2">
                       Fase {level.id}: {level.title}
                     </div>
@@ -517,12 +537,9 @@ export default function App() {
                       onClick={() => { if(level.unlocked) { startLevel(level); } }} 
                       className={`relative w-28 h-28 rounded-full flex items-center justify-center z-10 transition-transform ${level.unlocked ? 'cursor-pointer hover:scale-110 shadow-2xl' : 'cursor-not-allowed grayscale opacity-70'} ${level.color} border-6 border-white ${level.shadow} border-b-12 active:border-b-4`}
                     >
-                      {level.unlocked ? (level.completed ? <CheckCircle2 size={54} className="text-white" /> : <level.icon size={54} className="text-white" />) : <Lock size={44} className="text-slate-200" />}
-                      
+                      {level.unlocked ? (level.completed ? <CheckCircle2 size={54} className="text-white shadow-sm" /> : <level.icon size={54} className="text-white shadow-sm" />) : <Lock size={44} className="text-slate-200" />}
                       {isPremiumLock && (
-                        <div className="absolute -top-3 -right-3 bg-indigo-600 text-white p-3 rounded-full border-4 border-white shadow-2xl animate-pulse">
-                          <Gem size={24} />
-                        </div>
+                        <div className="absolute -top-3 -right-3 bg-indigo-600 text-white p-3 rounded-full border-4 border-white shadow-2xl animate-pulse"><Gem size={24} /></div>
                       )}
                     </button>
                   </div>
@@ -531,14 +548,11 @@ export default function App() {
             </div>
           </main>
           <div className="fixed bottom-6 right-6 z-30 flex flex-col gap-4">
-            {/* BOTÃO JORNADA - AGORA COM NOME VISÍVEL */}
             <button onClick={() => setScreen('journey')} className="bg-amber-600 text-white font-black px-6 py-5 rounded-full shadow-2xl border-b-[8px] border-amber-800 transition-transform active:scale-95 flex items-center gap-3">
-                <Compass size={36} /> 
-                <span className="font-black uppercase tracking-widest text-lg">Jornada</span>
+                <Compass size={36} /> <span className="font-black uppercase tracking-widest text-lg">Jornada</span>
             </button>
             <button onClick={() => setScreen('garden')} className="bg-green-500 text-white font-black px-6 py-5 rounded-full shadow-2xl border-b-[8px] border-green-700 flex items-center gap-3 transition-transform active:scale-95">
-                <Sprout size={36} /> 
-                <span className="font-black uppercase tracking-widest text-lg leading-none">A Minha Aldeia</span>
+                <Sprout size={36} /> <span className="font-black uppercase tracking-widest text-lg leading-none">Minha Aldeia</span>
             </button>
           </div>
         </div>
@@ -546,33 +560,63 @@ export default function App() {
   };
 
   const renderGarden = () => (
-    <div className="min-h-screen bg-green-200 flex flex-col animate-in fade-in pb-32">
-      <header className="sticky top-0 z-20 flex justify-between items-center p-4 bg-white/60 backdrop-blur-md border-b-4 border-white/70">
-        <button onClick={() => setScreen('map')} className="bg-slate-700 text-white font-bold py-2 px-4 rounded-xl border-b-4 border-slate-900 flex items-center gap-2"> <MapIcon size={20} /> Mapa</button>
-        <div className="flex gap-2">
-          <div className="flex items-center gap-2 bg-amber-700 border-b-4 border-amber-900 rounded-xl px-3 py-2 font-black text-white shadow-md">🪵 {inventory.wood}</div>
-          <button onClick={() => setScreen('market')} className="bg-orange-500 text-white font-bold py-2 px-3 rounded-xl border-b-4 border-orange-700 uppercase text-xs">Mercado</button>
-          <div className="flex items-center gap-2 bg-yellow-400 border-b-4 border-yellow-600 rounded-xl px-3 py-2 font-black text-white shadow-md">🪙 {coins}</div>
+    <div className="min-h-screen bg-green-50 flex flex-col animate-in fade-in pb-32">
+      {/* HEADER DA ALDEIA COM TODOS OS PONTOS/RECURSOS */}
+      <header className="sticky top-0 z-20 flex flex-wrap justify-between items-center p-3 bg-white border-b-4 border-green-200 shadow-md">
+        <button onClick={() => setScreen('map')} className="bg-slate-700 text-white font-bold py-2 px-4 rounded-xl flex items-center gap-2 border-b-4 border-slate-900 active:translate-y-1"> <MapIcon size={18} /> Mapa</button>
+        
+        <div className="flex flex-wrap items-center gap-2 md:gap-4 mt-2 md:mt-0">
+          <div className="flex items-center gap-1.5 bg-amber-700 border-b-4 border-amber-900 rounded-xl px-3 py-1.5 font-black text-white text-sm shadow-sm" title="Lenha">🪵 {inventory.wood}</div>
+          <div className="flex items-center gap-1.5 bg-yellow-500 border-b-4 border-yellow-700 rounded-xl px-3 py-1.5 font-black text-white text-sm shadow-sm" title="Trigo">🌾 {inventory.wheat}</div>
+          <div className="flex items-center gap-1.5 bg-purple-600 border-b-4 border-purple-800 rounded-xl px-3 py-1.5 font-black text-white text-sm shadow-sm" title="Uvas">🍇 {inventory.grape}</div>
+          <div className="flex items-center gap-1.5 bg-slate-100 border-b-4 border-slate-300 rounded-xl px-3 py-1.5 font-black text-slate-700 text-sm shadow-sm" title="Lã">🧶 {inventory.wool}</div>
+          <div className="flex items-center gap-1.5 bg-red-600 border-b-4 border-red-800 rounded-xl px-3 py-1.5 font-black text-white text-sm shadow-sm" title="Carne">🥩 {inventory.meat}</div>
+          
+          <button onClick={() => setScreen('market')} className="bg-orange-500 text-white font-bold py-2 px-3 rounded-xl border-b-4 border-orange-700 uppercase text-xs active:translate-y-1">Mercado</button>
+          <div className="flex items-center gap-1.5 bg-yellow-400 border-b-4 border-yellow-600 rounded-xl px-3 py-1.5 font-black text-white text-sm shadow-sm">🪙 {coins}</div>
         </div>
       </header>
+
       <div className="flex-1 flex items-center justify-center p-4">
-        <div className="w-full max-w-2xl bg-green-400 p-4 rounded-[40px] shadow-xl border-8 border-green-500">
-          <div className="grid grid-cols-5 md:grid-cols-6 gap-2">
-            {gardenGrid.map((item, index) => (
-              <div key={index} onClick={() => handleGridClick(index)} className={`aspect-square rounded-2xl border-b-4 flex items-center justify-center text-4xl cursor-pointer transition-all ${item ? 'bg-green-300 border-green-500 hover:scale-105' : 'bg-green-300/50 border-green-400/50 hover:bg-green-200'}`}>{item}</div>
+        <div className="w-full max-w-3xl bg-green-500 p-4 rounded-[50px] shadow-2xl border-8 border-green-600">
+          <div className="grid grid-cols-5 md:grid-cols-6 gap-3">
+            {gardenGrid.map((plot, index) => (
+              <div 
+                key={index} 
+                onClick={() => handleGridClick(index)} 
+                className={`aspect-square rounded-3xl border-b-8 flex items-center justify-center text-5xl cursor-pointer transition-all relative overflow-hidden
+                  ${plot ? 'bg-green-400 border-green-700 hover:scale-105' : 'bg-green-400/50 border-green-500/50 hover:bg-green-300'}
+                  ${activeTool?.id === 'harvest' && plot && !plot.growing ? 'animate-pulse ring-4 ring-yellow-400' : ''}`}
+              >
+                {plot ? (
+                    plot.growing ? (
+                        <div className="flex flex-col items-center">
+                            <Seedling size={40} className="text-green-800 animate-bounce" />
+                            <div className="w-8 h-1.5 bg-green-900/30 rounded-full mt-1 overflow-hidden">
+                                <div className="h-full bg-yellow-400 transition-all duration-1000" style={{ width: `${(plot.age / GROWTH_TIME) * 100}%` }}></div>
+                            </div>
+                        </div>
+                    ) : (
+                        <span className="drop-shadow-lg">{plot.emoji}</span>
+                    )
+                ) : null}
+              </div>
             ))}
           </div>
         </div>
       </div>
+
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t-4 border-slate-200 p-4 shadow-2xl z-30 overflow-x-auto flex gap-4 scrollbar-hide">
           {SHOP_ITEMS.map(item => {
             const isSelected = activeTool?.id === item.id;
             const canAfford = (coins >= (item.price || 0) && inventory.wood >= (item.costWood || 0)) || item.id === 'harvest';
             return (
-              <button key={item.id} onClick={() => { playSound('flip'); setActiveTool(isSelected ? null : item); }} className={`flex-shrink-0 flex flex-col items-center justify-center p-4 rounded-3xl border-4 transition-all min-w-[100px] ${isSelected ? 'bg-sky-100 border-sky-400 scale-105 shadow-md' : 'bg-slate-50 border-slate-200'} ${!canAfford && !isSelected ? 'opacity-50 grayscale' : ''}`}>
+              <button key={item.id} onClick={() => { playSound('flip'); setActiveTool(isSelected ? null : item); }} className={`flex-shrink-0 flex flex-col items-center justify-center p-4 rounded-3xl border-4 transition-all min-w-[110px] ${isSelected ? 'bg-sky-100 border-sky-400 scale-105 shadow-md -translate-y-2' : 'bg-slate-50 border-slate-200'} ${!canAfford && !isSelected ? 'opacity-50 grayscale' : ''}`}>
                 <span className="text-4xl mb-1">{item.emoji}</span>
-                <span className="font-bold text-slate-700 text-[10px] uppercase leading-tight text-center">{item.name}</span>
-                <span className="text-[10px] font-black mt-1">{item.price > 0 ? `${item.price}C` : item.id === 'harvest' ? 'COLHER' : ''}</span>
+                <span className="font-bold text-slate-700 text-[11px] uppercase leading-tight text-center">{item.name}</span>
+                <span className="text-[10px] font-black mt-1 bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full">
+                    {item.price > 0 ? `${item.price}C` : item.id === 'harvest' ? 'AÇÃO' : ''}
+                </span>
               </button>
             )
           })}
@@ -624,9 +668,11 @@ export default function App() {
                   {index === journeyStep + 1 && stage.cost && (
                     <div className="bg-amber-50 p-6 rounded-[32px] border-2 border-amber-200 shadow-inner">
                         <p className="text-xs font-black text-amber-800 uppercase mb-3 tracking-widest text-center">Recursos para Avançar:</p>
-                        <div className="flex justify-center gap-6 mb-6">
-                            <span className="bg-white px-4 py-2 rounded-2xl font-black text-lg shadow-sm border border-amber-200">🪙 {stage.cost.coins}</span>
-                            <span className="bg-white px-4 py-2 rounded-2xl font-black text-lg shadow-sm border border-amber-200">🍎 {stage.cost.fruit}</span>
+                        <div className="flex justify-center flex-wrap gap-4 mb-6">
+                            {stage.cost.coins && <span className="bg-white px-4 py-2 rounded-2xl font-black text-lg shadow-sm border border-amber-200">🪙 {stage.cost.coins}</span>}
+                            {stage.cost.wheat && <span className="bg-white px-4 py-2 rounded-2xl font-black text-lg shadow-sm border border-amber-200">🌾 {stage.cost.wheat}</span>}
+                            {stage.cost.grape && <span className="bg-white px-4 py-2 rounded-2xl font-black text-lg shadow-sm border border-amber-200">🍇 {stage.cost.grape}</span>}
+                            {stage.cost.wool && <span className="bg-white px-4 py-2 rounded-2xl font-black text-lg shadow-sm border border-amber-200">🧶 {stage.cost.wool}</span>}
                         </div>
                         <button onClick={handleMigrate} className="bg-amber-500 text-white font-black py-4 px-6 rounded-2xl border-b-4 border-amber-700 uppercase text-sm w-full shadow-lg hover:bg-amber-400 active:translate-y-1 active:border-b-0 transition-all">Migrar para {stage.name}</button>
                     </div>
@@ -699,7 +745,7 @@ export default function App() {
   };
 
   const renderDashboard = () => {
-    const resetProgress = () => { if(window.confirm("Atenção: Isto apagará todo o progresso (Estrelas, Moedas, Fazenda e Avatares usados). Continuar?")) { setUserPlan('Grátis'); setAvatar(null); setCoins(100); setTotalStars(0); setVersesRead(0); setLevels(INITIAL_LEVELS); setGardenGrid(Array(30).fill(null)); setInventory({ fruit: 0, wood: 0, meat: 0, gold: 0, horse: 0, camel: 0 }); setJourneyStep(0); setSelectedAvatarIds([]); localStorage.clear(); setScreen('avatar'); } };
+    const resetProgress = () => { if(window.confirm("Atenção: Isto apagará todo o progresso (Estrelas, Moedas, Fazenda e Avatares usados). Continuar?")) { setUserPlan('Grátis'); setAvatar(null); setCoins(100); setTotalStars(0); setVersesRead(0); setLevels(INITIAL_LEVELS); setGardenGrid(Array(30).fill(null)); setInventory({ wheat: 0, grape: 0, wool: 0, wood: 0, meat: 0, gold: 0 }); setJourneyStep(0); setSelectedAvatarIds([]); localStorage.clear(); setScreen('avatar'); } };
     return (
       <div className="min-h-screen bg-slate-100 p-4 md:p-10 animate-in fade-in">
         <div className="max-w-4xl mx-auto">
@@ -732,7 +778,6 @@ export default function App() {
     );
   };
 
-  // --- NOVO TUTORIAL PARA CRIANÇAS ---
   const renderRules = () => (
     <div className="min-h-screen bg-sky-50 flex flex-col animate-in fade-in overflow-y-auto pb-20">
       <header className="sticky top-0 z-20 flex justify-between items-center p-6 bg-white border-b-4 border-sky-200 shadow-md">
@@ -744,47 +789,40 @@ export default function App() {
       <div className="flex-1 p-6 md:p-12 max-w-4xl mx-auto w-full">
         <div className="text-center mb-10">
             <h2 className="text-4xl font-black text-blue-900 mb-2 uppercase leading-none">Olá, Herói da Fé! 👋</h2>
-            <p className="text-blue-600 font-bold text-lg">Aprende a jogar as tuas Aventuras Bíblicas em 5 passos!</p>
+            <p className="text-blue-600 font-bold text-lg">Aprende a jogar as tuas Aventuras Bíblicas!</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="bg-white p-8 rounded-[40px] border-4 border-blue-200 shadow-lg relative pt-14">
             <div className="absolute -top-6 left-8 w-14 h-14 bg-blue-500 rounded-full flex items-center justify-center text-white font-black text-2xl border-4 border-white shadow-lg">1</div>
-            <div className="text-5xl mb-4 text-center">👤</div>
-            <h3 className="text-xl font-black text-blue-900 uppercase text-center mb-2">Escolhe o teu Herói</h3>
-            <p className="text-slate-600 font-medium text-center leading-tight">Clica no teu herói favorito para começar! Podes testar até 3 heróis no plano grátis.</p>
-          </div>
-
-          <div className="bg-white p-8 rounded-[40px] border-4 border-red-200 shadow-lg relative pt-14">
-            <div className="absolute -top-6 left-8 w-14 h-14 bg-red-500 rounded-full flex items-center justify-center text-white font-black text-2xl border-4 border-white shadow-lg">2</div>
             <div className="text-5xl mb-4 text-center">🧠</div>
-            <h3 className="text-xl font-black text-red-900 uppercase text-center mb-2">Joga a Memória</h3>
-            <p className="text-slate-600 font-medium text-center leading-tight">Clica nos círculos do Mapa para jogar. Encontra os pares bíblicos para ganhar Moedas e Estrelas!</p>
-          </div>
-
-          <div className="bg-white p-8 rounded-[40px] border-4 border-yellow-200 shadow-lg relative pt-14">
-            <div className="absolute -top-6 left-8 w-14 h-14 bg-yellow-500 rounded-full flex items-center justify-center text-white font-black text-2xl border-4 border-white shadow-lg">3</div>
-            <div className="text-5xl mb-4 text-center">📖</div>
-            <h3 className="text-xl font-black text-yellow-900 uppercase text-center mb-2">Usa a tua Bíblia</h3>
-            <p className="text-slate-600 font-medium text-center leading-tight">Se não souberes o par, usa a Pista Bíblica. Abre a tua Bíblia no versículo indicado para ver a resposta!</p>
+            <h3 className="text-xl font-black text-blue-900 uppercase text-center mb-2">Jogo da Memória</h3>
+            <p className="text-slate-600 font-medium text-center leading-tight">Joga no Mapa para ganhar Moedas. Se tiveres dúvidas, abre a tua Bíblia no versículo que o jogo indicar!</p>
           </div>
 
           <div className="bg-white p-8 rounded-[40px] border-4 border-green-200 shadow-lg relative pt-14">
-            <div className="absolute -top-6 left-8 w-14 h-14 bg-green-500 rounded-full flex items-center justify-center text-white font-black text-2xl border-4 border-white shadow-lg">4</div>
-            <div className="text-5xl mb-4 text-center">🏡</div>
-            <h3 className="text-xl font-black text-green-900 uppercase text-center mb-2">Cuida da Aldeia</h3>
-            <p className="text-slate-600 font-medium text-center leading-tight">Usa as tuas moedas na Aldeia. Planta trigo, árvores e animais. Os Servos 🧑‍🌾 geram Lenha 🪵 para ti!</p>
+            <div className="absolute -top-6 left-8 w-14 h-14 bg-green-500 rounded-full flex items-center justify-center text-white font-black text-2xl border-4 border-white shadow-lg">2</div>
+            <div className="text-5xl mb-4 text-center">🌾</div>
+            <h3 className="text-xl font-black text-green-900 uppercase text-center mb-2">Plantar e Crescer</h3>
+            <p className="text-slate-600 font-medium text-center leading-tight">Na Aldeia, planta sementes 🌱. Espera que cresçam até ficarem maduras antes de usares a cesta 🧺 para colher!</p>
           </div>
 
-          <div className="bg-white p-8 rounded-[40px] border-4 border-amber-200 shadow-lg relative pt-14 md:col-span-2">
-            <div className="absolute -top-6 left-8 w-14 h-14 bg-amber-500 rounded-full flex items-center justify-center text-white font-black text-2xl border-4 border-white shadow-lg">5</div>
-            <div className="text-5xl mb-4 text-center">🧭</div>
-            <h3 className="text-xl font-black text-amber-900 uppercase text-center mb-2">A Grande Jornada</h3>
-            <p className="text-slate-600 font-medium text-center leading-tight">Ganha recursos na Aldeia para viajares na Jornada da Fé! Começa em Ur dos Caldeus e tenta chegar ao Reino!</p>
+          <div className="bg-white p-8 rounded-[40px] border-4 border-amber-200 shadow-lg relative pt-14">
+            <div className="absolute -top-6 left-8 w-14 h-14 bg-amber-500 rounded-full flex items-center justify-center text-white font-black text-2xl border-4 border-white shadow-lg">3</div>
+            <div className="text-5xl mb-4 text-center">🧑‍🌾</div>
+            <h3 className="text-xl font-black text-amber-900 uppercase text-center mb-2">Servos de Deus</h3>
+            <p className="text-slate-600 font-medium text-center leading-tight">Os Servos trabalham para ti e geram Lenha 🪵 automaticamente. Usa a lenha para construir casas 🏠!</p>
+          </div>
+
+          <div className="bg-white p-8 rounded-[40px] border-4 border-orange-200 shadow-lg relative pt-14">
+            <div className="absolute -top-6 left-8 w-14 h-14 bg-orange-500 rounded-full flex items-center justify-center text-white font-black text-2xl border-4 border-white shadow-lg">4</div>
+            <div className="text-5xl mb-4 text-center">⚖️</div>
+            <h3 className="text-xl font-black text-orange-900 uppercase text-center mb-2">O Mercado</h3>
+            <p className="text-slate-600 font-medium text-center leading-tight">Vende o Trigo, as Uvas e a Lã no Mercado para ganhar mais Moedas e comprar Ouro precioso 🪙!</p>
           </div>
         </div>
 
-        <button onClick={() => setScreen('map')} className="mt-12 w-full bg-blue-600 text-white font-black py-6 rounded-[30px] shadow-xl text-2xl uppercase tracking-widest active:translate-y-2 transition-all">Começar a Jogar! 🚀</button>
+        <button onClick={() => setScreen('map')} className="mt-12 w-full bg-blue-600 text-white font-black py-6 rounded-[30px] shadow-xl text-2xl uppercase tracking-widest active:translate-y-2 transition-all">Estou pronto! 🚀</button>
       </div>
     </div>
   );
