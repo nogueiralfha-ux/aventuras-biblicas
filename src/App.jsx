@@ -4,7 +4,7 @@ import {
   CheckCircle2, Lock, BookOpen, Lightbulb, Search, ArrowRight,
   Settings, Trash2, LineChart, Store, Sprout, Map as MapIcon,
   ShoppingCart, Coins, HelpCircle, Compass, CreditCard, ShieldCheck,
-  Anchor, Sword, Scroll, Gem, PartyPopper
+  Anchor, Sword, Scroll, Gem, PartyPopper, MousePointer2
 } from 'lucide-react';
 
 // ==========================================
@@ -23,7 +23,7 @@ const CHECKOUT_LINKS = {
 };
 
 const FREE_LEVEL_LIMIT = 3; 
-const FREE_AVATAR_SELECTION_LIMIT = 3; // Limite de trocas de avatar no plano grátis
+const FREE_AVATAR_SELECTION_LIMIT = 3; 
 
 // ==========================================
 // DADOS DO JOGO BÍBLICO
@@ -47,27 +47,21 @@ const CATEGORIES = {
     { id: 2, name: 'Jonas', verse: 'Jonas 1:17', question: 'Qual profeta foi engolido por um grande peixe?', options: ['Elias', 'Jonas', 'Isaías'] },
     { id: 3, name: 'Daniel', verse: 'Daniel 6:16', question: 'Quem foi atirado para a cova dos leões, mas Deus o protegeu?', options: ['Ezequiel', 'Samuel', 'Daniel'] },
     { id: 4, name: 'Isaías', verse: 'Isaías 6:8', question: 'Quem disse a Deus: "Eis-me aqui, envia-me a mim"?', options: ['Jeremias', 'Isaías', 'Amós'] },
-    { id: 5, name: 'Samuel', verse: '1 Samuel 3:4', question: 'Qual profeta ouviu a voz de Deus enquanto era menino?', options: ['Samuel', 'Eliseu', 'Natã'] },
-    { id: 101, name: 'Eliseu', verse: '2 Reis 2:9', question: 'Quem pediu a porção dobrada do espírito de Elias?', options: ['Eliseu', 'Enoque', 'Natã'] },
-    { id: 102, name: 'João Batista', verse: 'Mateus 3:4', question: 'Quem batizou Jesus e comia gafanhotos e mel silvestre?', options: ['Pedro', 'João Batista', 'Tiago'] },
-    { id: 103, name: 'Moisés', verse: 'Êxodo 3:4', question: 'Deus falou com este profeta através de uma sarça ardente.', options: ['Moisés', 'Arão', 'Josué'] }
+    { id: 5, name: 'Samuel', verse: '1 Samuel 3:4', question: 'Qual profeta ouviu a voz de Deus enquanto era menino?', options: ['Samuel', 'Eliseu', 'Natã'] }
   ],
   cidades: [
     { id: 7, name: 'Belém', verse: 'Miqueias 5:2', question: 'Em qual cidade nasceu Jesus?', options: ['Nazaré', 'Jerusalém', 'Belém'] },
     { id: 8, name: 'Jericó', verse: 'Josué 6:20', question: 'As muralhas de qual cidade caíram após o povo gritar?', options: ['Babilónia', 'Jericó', 'Nínive'] },
     { id: 9, name: 'Jerusalém', verse: 'Salmos 122:6', question: 'A Bíblia pede para orarmos pela paz de qual cidade santa?', options: ['Jerusalém', 'Damasco', 'Éfeso'] },
     { id: 10, name: 'Nínive', verse: 'Jonas 3:5', question: 'Qual cidade se arrependeu após a pregação de Jonas?', options: ['Társis', 'Nínive', 'Sodoma'] },
-    { id: 11, name: 'Nazaré', verse: 'Mateus 2:23', question: 'Em qual cidade Jesus cresceu e passou a sua infância?', options: ['Nazaré', 'Cafarnaum', 'Jericó'] },
-    { id: 104, name: 'Cafarnaum', verse: 'Marcos 2:1', question: 'Cidade onde Jesus fez muitos milagres e curou o paralítico no telhado.', options: ['Cafarnaum', 'Corinto', 'Éfeso'] },
-    { id: 105, name: 'Damasco', verse: 'Atos 9:3', question: 'A caminho de qual cidade Saulo viu uma grande luz e ficou cego?', options: ['Damasco', 'Tarso', 'Antioquia'] }
+    { id: 11, name: 'Nazaré', verse: 'Mateus 2:23', question: 'Em qual cidade Jesus cresceu e passou a sua infância?', options: ['Nazaré', 'Cafarnaum', 'Jericó'] }
   ],
   discipulos: [
     { id: 13, name: 'Pedro', verse: 'Mateus 16:18', question: 'A quem disse Jesus: "Tu és a rocha"?', options: ['João', 'Pedro', 'Tiago'] },
     { id: 14, name: 'João', verse: 'João 13:23', question: 'Quem era conhecido como "o discípulo a quem Jesus amava"?', options: ['João', 'Mateus', 'André'] },
     { id: 15, name: 'Mateus', verse: 'Mateus 9:9', question: 'Qual discípulo trabalhava como cobrador de impostos?', options: ['Filipe', 'Tomé', 'Mateus'] },
     { id: 16, name: 'Tomé', verse: 'João 20:25', question: 'Qual discípulo precisou de ver as marcas de Jesus para acreditar?', options: ['Tomé', 'Judas', 'Simão'] },
-    { id: 17, name: 'André', verse: 'João 1:40', question: 'Quem foi o discípulo que apresentou o seu irmão Pedro a Jesus?', options: ['Tiago', 'André', 'Filipe'] },
-    { id: 107, name: 'Filipe', verse: 'João 1:43', question: 'A quem Jesus encontrou e disse simplesmente: "Segue-me"?', options: ['Filipe', 'Bartolomeu', 'Judas'] }
+    { id: 17, name: 'André', verse: 'João 1:40', question: 'Quem foi o discípulo que apresentou o seu irmão Pedro a Jesus?', options: ['Tiago', 'André', 'Filipe'] }
   ]
 };
 
@@ -87,8 +81,6 @@ const SHOP_ITEMS = [
   { id: 'sheep', name: 'Ovelha', emoji: '🐑', price: 50, type: 'animal' },
   { id: 'servants', name: 'Servos', emoji: '🧑‍🌾', price: 80, type: 'helper', desc: '+Lenha passiva' }, 
   { id: 'house', name: 'Casa', emoji: '🏠', price: 50, costWood: 15, type: 'structure', desc: 'Exige Lenha' }, 
-  { id: 'lake', name: 'Lago', emoji: '💧', price: 80, type: 'structure' },
-  { id: 'tent', name: 'Tenda', emoji: '⛺', price: 150, type: 'structure' },
   { id: 'harvest', name: 'Colher', emoji: '🧺', price: 0, type: 'tool' }, 
 ];
 
@@ -96,8 +88,6 @@ const MARKET_ITEMS = [
   { id: 'fruit', name: 'Frutas', emoji: '🍎', buy: 10, sell: 5 },
   { id: 'wood', name: 'Lenha', emoji: '🪵', buy: 20, sell: 10 },
   { id: 'meat', name: 'Carne', emoji: '🥩', buy: 50, sell: 25 },
-  { id: 'horse', name: 'Cavalo', emoji: '🐎', buy: 150, sell: 75 }, 
-  { id: 'camel', name: 'Camelo', emoji: '🐪', buy: 200, sell: 100 }, 
   { id: 'gold', name: 'Ouro', emoji: '🪙', buy: 400, sell: 200 },
 ];
 
@@ -133,7 +123,7 @@ export default function App() {
   const [journeyStep, setJourneyStep] = useState(() => getStorage('ab_journey', 0));
   const [screen, setScreen] = useState(avatar ? 'map' : 'avatar'); 
 
-  // TRACKING DE AVATARES USADOS (PARA BLOQUEIO NO PLANO GRÁTIS)
+  // TRACKING DE SELEÇÃO DE AVATARES NO PLANO GRÁTIS
   const [selectedAvatarIds, setSelectedAvatarIds] = useState(() => getStorage('ab_selected_ids', []));
 
   const gridRef = useRef(gardenGrid);
@@ -153,7 +143,7 @@ export default function App() {
     localStorage.setItem('ab_selected_ids', JSON.stringify(selectedAvatarIds));
   }, [userPlan, avatar, coins, totalStars, levels, versesRead, gardenGrid, inventory, journeyStep, selectedAvatarIds]);
   
-  // TIMER PASSIVO (SERVOS GERAM LENHA)
+  // TIMER PASSIVO
   useEffect(() => {
     const interval = setInterval(() => {
       const servantsCount = gridRef.current.filter(item => item === '🧑‍🌾').length;
@@ -195,7 +185,7 @@ export default function App() {
   const handleSelectAvatar = (a) => {
     playSound('flip');
 
-    // BLOQUEIO DE AVATARES (MÁXIMO 3 SELEÇÕES DIFERENTES NO PLANO GRÁTIS)
+    // BLOQUEIO: Limite de 3 trocas no plano grátis
     if (userPlan === 'Grátis') {
         if (!selectedAvatarIds.includes(a.id)) {
             if (selectedAvatarIds.length >= FREE_AVATAR_SELECTION_LIMIT) {
@@ -224,11 +214,11 @@ export default function App() {
     if (checkoutUrl && checkoutUrl.includes('http') && !checkoutUrl.includes('LINK_MENSAL_AQUI')) {
       window.open(checkoutUrl, '_blank');
     }
-    alert(`Redirecionando para o pagamento do plano ${planName}...\n\nO jogo completo será libertado após a confirmação.`);
+    alert(`Redirecionando para o pagamento do plano ${planName}...`);
   };
 
   const startLevel = (levelData) => {
-    // BLOQUEIO DE FASES (LIMITE DE 3 NO PLANO GRÁTIS)
+    // BLOQUEIO: Limite de 3 fases no grátis
     if (userPlan === 'Grátis' && levelData.id > FREE_LEVEL_LIMIT) {
       playSound('error');
       setScreen('paywall');
@@ -413,10 +403,10 @@ export default function App() {
           <button onClick={() => { playSound('flip'); setScreen('avatar'); }} className="absolute top-6 right-6 bg-indigo-500 hover:bg-indigo-400 p-2 rounded-full text-white transition-colors"><X size={24} /></button>
           <div className="w-20 h-20 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-white shadow-lg"><Crown size={40} className="text-yellow-700" /></div>
           <h1 className="text-3xl md:text-4xl font-black text-white mb-2 uppercase">
-            {userPlan === 'Grátis' ? "Limite Grátis Alcançado!" : "Subscrição Necessária"}
+            Limite Grátis Alcançado!
           </h1>
           <p className="text-indigo-200 text-lg font-medium max-w-xl mx-auto leading-tight">
-            Para continuares a escolher novos heróis e libertares as fases finais do mapa, escolhe um plano seguro para o teu filho!
+            Chegaste ao fim do teu teste. Escolhe um plano para continuares a escolher novos heróis e libertares as fases finais do mapa!
           </p>
         </div>
         <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -445,11 +435,11 @@ export default function App() {
       <div className="bg-white rounded-[40px] p-8 shadow-2xl w-full max-w-5xl border-4 border-sky-300 text-center relative overflow-hidden">
         <div className="absolute top-4 right-4 bg-slate-100 px-4 py-1 rounded-full border-2 border-slate-200 flex items-center gap-2">
           <span className="text-xs font-bold text-slate-500 uppercase">Status:</span>
-          <span className={`text-sm font-black ${userPlan === 'VIP' ? 'text-yellow-600' : userPlan === 'PRO' ? 'text-orange-600' : 'text-slate-700'}`}>{userPlan}</span>
+          <span className={`text-sm font-black ${userPlan === 'VIP' ? 'text-yellow-600' : userPlan === 'PRO' ? 'text-orange-600' : 'text-slate-700'}`}>{userPlan || 'Grátis'}</span>
         </div>
-        <h1 className="text-4xl md:text-5xl font-black text-sky-800 mb-2 mt-6 leading-none uppercase">Escolhe o teu Herói!</h1>
+        <h1 className="text-4xl md:text-5xl font-black text-sky-800 mb-2 mt-6 uppercase leading-none">Escolhe o teu Herói!</h1>
         <p className="text-sky-600 mb-8 font-medium">
-            {userPlan === 'Grátis' ? `Ainda podes testar mais ${FREE_AVATAR_SELECTION_LIMIT - selectedAvatarIds.length} heróis.` : 'Acesso ilimitado a todos os heróis!'}
+            {userPlan === 'Grátis' ? `Podes testar mais ${Math.max(0, FREE_AVATAR_SELECTION_LIMIT - selectedAvatarIds.length)} heróis diferentes.` : 'Acesso ilimitado a todos os heróis!'}
         </p>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {['Grátis', 'PRO', 'VIP'].map(plan => (
@@ -458,10 +448,8 @@ export default function App() {
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3 w-full">
                 {AVATARS.filter(a => a.plan === plan).map(a => {
                   const hasAccess = a.plan === 'Grátis' || userPlan === 'VIP' || (userPlan === 'PRO' && a.plan !== 'VIP');
-                  const isCurrentlySelected = avatar?.id === a.id;
-                  
                   return (
-                    <button key={a.id} onClick={() => handleSelectAvatar(a)} className={`flex flex-col items-center p-3 rounded-2xl transition-all relative h-48 md:h-56 ${isCurrentlySelected ? 'bg-sky-100 border-4 border-sky-400 shadow-lg' : 'bg-white border-2 border-slate-100'}`}>
+                    <button key={a.id} onClick={() => handleSelectAvatar(a)} className={`flex flex-col items-center p-3 rounded-2xl transition-all relative h-48 md:h-56 ${avatar?.id === a.id ? 'bg-sky-100 border-4 border-sky-400 shadow-lg' : 'bg-white border-2 border-slate-100'}`}>
                       <div className="w-full h-28 md:h-36 rounded-xl overflow-hidden mb-2 bg-slate-50">
                          <img src={a.img} alt={a.name} className="w-full h-full object-contain" onError={(e) => { e.target.onerror = null; e.target.src = `https://api.dicebear.com/9.x/avataaars/svg?seed=${a.id}`; }} />
                       </div>
@@ -474,7 +462,7 @@ export default function App() {
             </div>
           ))}
         </div>
-        <button onClick={() => avatar ? setScreen('map') : alert('Escolhe um herói primeiro!')} className={`mt-10 mx-auto py-4 px-12 rounded-full shadow-lg border-b-4 transition-all flex items-center gap-3 font-black text-xl text-white ${avatar ? 'bg-green-500 border-green-700 active:translate-y-1' : 'bg-slate-300 border-slate-400 cursor-not-allowed'}`}>Entrar no Mundo <ArrowRight size={24} /></button>
+        <button onClick={() => avatar ? setScreen('map') : alert('Escolhe um herói!')} className={`mt-10 mx-auto py-4 px-12 rounded-full shadow-lg border-b-4 transition-all flex items-center gap-3 font-black text-xl text-white ${avatar ? 'bg-green-500 border-green-700 active:translate-y-1' : 'bg-slate-300 border-slate-400 cursor-not-allowed'}`}>Entrar no Mundo <ArrowRight size={24} /></button>
       </div>
     </div>
   );
@@ -491,12 +479,16 @@ export default function App() {
               </div>
               <div className="flex flex-col">
                 <h1 className="text-xl font-black text-blue-900 drop-shadow-sm leading-tight leading-none">{avatar?.name.split(' ')[0]}</h1>
-                <p className="text-[10px] font-bold text-blue-700 uppercase tracking-wider bg-white/50 px-2 rounded-full border border-blue-200 mt-0.5">Status: {userPlan}</p>
+                <div className="bg-blue-600 text-white px-3 py-0.5 rounded-full border border-blue-400 mt-1 shadow-sm w-fit">
+                    <p className="text-[10px] font-black uppercase tracking-widest">Status: {userPlan || 'Grátis'}</p>
+                </div>
               </div>
             </div>
             <div className="flex gap-2">
               <div className="hidden md:flex items-center gap-2 bg-yellow-400 border-b-4 border-yellow-600 rounded-full px-4 py-2 font-black text-white shadow-md"><Star size={20} /> <span>{totalStars}</span></div>
-              <button onClick={() => setScreen('rules')} className="w-12 h-12 bg-sky-500 border-b-4 border-sky-700 rounded-full flex items-center justify-center text-white shadow-md hover:bg-sky-400 transition-colors"><HelpCircle size={24} /></button>
+              <button onClick={() => setScreen('rules')} className="flex items-center gap-2 bg-sky-500 border-b-4 border-sky-700 rounded-full px-4 py-2 text-white shadow-md hover:bg-sky-400 transition-colors font-black text-xs">
+                <HelpCircle size={20} /> <span>Tutorial do Jogo</span>
+              </button>
               <button onClick={() => setScreen('parent_gate')} className="w-12 h-12 bg-slate-700 border-b-4 border-slate-900 rounded-full flex items-center justify-center text-white shadow-md hover:bg-slate-600 transition-colors"><Settings size={24} /></button>
             </div>
           </header>
@@ -504,31 +496,32 @@ export default function App() {
           {isGameComplete && (
               <div className="max-w-xl mx-auto mb-12 bg-yellow-400 p-8 rounded-[40px] border-4 border-white shadow-2xl flex flex-col items-center text-center animate-bounce z-40 relative">
                   <PartyPopper size={60} className="text-white mb-4" />
-                  <h2 className="text-3xl font-black text-yellow-900 uppercase leading-none mb-2">Vitória Total!</h2>
-                  <p className="text-yellow-800 font-bold text-lg leading-tight">Alcançaste o Reino de Hebrom e completaste todas as provas de fé! És um verdadeiro Herói da Bíblia.</p>
-                  <button onClick={() => setScreen('parent_gate')} className="mt-6 bg-yellow-600 text-white px-6 py-2 rounded-full font-black uppercase text-sm">Reiniciar Jornada (Pais)</button>
+                  <h2 className="text-3xl font-black text-yellow-900 uppercase leading-none mb-2">Herói da Fé Concluído!</h2>
+                  <p className="text-yellow-800 font-bold text-lg leading-tight">Chegaste ao Reino e venceste todos os desafios! Continua a cuidar da tua aldeia.</p>
+                  <button onClick={() => setScreen('parent_gate')} className="mt-6 bg-yellow-600 text-white px-6 py-2 rounded-full font-black uppercase text-sm">Reiniciar Jogo (Pais)</button>
               </div>
           )}
     
           <main className="relative z-10 max-w-2xl mx-auto flex flex-col items-center">
             <div className="absolute top-10 bottom-10 w-4 bg-orange-200/50 rounded-full z-0 border-x-2 border-dashed border-orange-400/50"></div>
-            <div className="flex flex-col-reverse gap-20 w-full relative z-10">
+            <div className="flex flex-col-reverse gap-24 w-full relative z-10">
               {levels.map((level, index) => {
                 const isPremiumLock = userPlan === 'Grátis' && level.id > FREE_LEVEL_LIMIT;
                 return (
                   <div key={level.id} className={`relative flex flex-col items-center ${index % 2 === 0 ? 'self-start ml-12 md:ml-20' : 'self-end mr-12 md:mr-20'}`}>
-                    <div className="bg-white px-3 py-1 rounded-full border-2 border-slate-200 shadow-sm mb-2 text-[11px] font-black uppercase text-slate-500 tracking-tighter">
+                    {/* ETIQUETA DA FASE - AGORA MAIS VISÍVEL */}
+                    <div className="bg-white px-5 py-2 rounded-2xl border-4 border-slate-300 shadow-xl mb-3 text-[14px] font-black uppercase text-slate-800 tracking-tighter min-w-[160px] text-center transform -rotate-2">
                       Fase {level.id}: {level.title}
                     </div>
                     <button 
                       onClick={() => { if(level.unlocked) { startLevel(level); } }} 
-                      className={`relative w-24 h-24 rounded-full flex items-center justify-center z-10 transition-transform ${level.unlocked ? 'cursor-pointer hover:scale-110 shadow-lg' : 'cursor-not-allowed grayscale opacity-70'} ${level.color} border-4 border-white ${level.shadow} border-b-8 active:border-b-4`}
+                      className={`relative w-28 h-28 rounded-full flex items-center justify-center z-10 transition-transform ${level.unlocked ? 'cursor-pointer hover:scale-110 shadow-2xl' : 'cursor-not-allowed grayscale opacity-70'} ${level.color} border-6 border-white ${level.shadow} border-b-12 active:border-b-4`}
                     >
-                      {level.unlocked ? (level.completed ? <CheckCircle2 size={44} className="text-white shadow-sm" /> : <level.icon size={44} className="text-white shadow-sm" />) : <Lock size={36} className="text-slate-200" />}
+                      {level.unlocked ? (level.completed ? <CheckCircle2 size={54} className="text-white" /> : <level.icon size={54} className="text-white" />) : <Lock size={44} className="text-slate-200" />}
                       
                       {isPremiumLock && (
-                        <div className="absolute -top-2 -right-2 bg-indigo-600 text-white p-2 rounded-full border-2 border-white shadow-lg animate-pulse">
-                          <Gem size={18} />
+                        <div className="absolute -top-3 -right-3 bg-indigo-600 text-white p-3 rounded-full border-4 border-white shadow-2xl animate-pulse">
+                          <Gem size={24} />
                         </div>
                       )}
                     </button>
@@ -538,8 +531,15 @@ export default function App() {
             </div>
           </main>
           <div className="fixed bottom-6 right-6 z-30 flex flex-col gap-4">
-            <button onClick={() => setScreen('journey')} className="bg-amber-600 text-white font-black p-5 rounded-full shadow-2xl border-b-[6px] border-amber-800 transition-transform active:scale-95 flex items-center justify-center"><Compass size={32} /></button>
-            <button onClick={() => setScreen('garden')} className="bg-green-500 text-white font-black px-6 py-5 rounded-full shadow-2xl border-b-[6px] border-green-700 flex items-center gap-3 transition-transform active:scale-95"><Sprout size={32} /> <span className="hidden md:inline font-black uppercase tracking-widest text-sm">Minha Aldeia</span></button>
+            {/* BOTÃO JORNADA - AGORA COM NOME VISÍVEL */}
+            <button onClick={() => setScreen('journey')} className="bg-amber-600 text-white font-black px-6 py-5 rounded-full shadow-2xl border-b-[8px] border-amber-800 transition-transform active:scale-95 flex items-center gap-3">
+                <Compass size={36} /> 
+                <span className="font-black uppercase tracking-widest text-lg">Jornada</span>
+            </button>
+            <button onClick={() => setScreen('garden')} className="bg-green-500 text-white font-black px-6 py-5 rounded-full shadow-2xl border-b-[8px] border-green-700 flex items-center gap-3 transition-transform active:scale-95">
+                <Sprout size={36} /> 
+                <span className="font-black uppercase tracking-widest text-lg leading-none">A Minha Aldeia</span>
+            </button>
           </div>
         </div>
       );
@@ -584,7 +584,7 @@ export default function App() {
     <div className="min-h-screen bg-orange-100 flex flex-col animate-in slide-in-from-right">
       <header className="sticky top-0 z-20 flex justify-between items-center p-4 bg-white/80 border-b-4 border-orange-200 shadow-md">
         <button onClick={() => setScreen('garden')} className="bg-slate-700 text-white font-bold py-2 px-4 rounded-xl border-b-4 border-slate-900">Voltar</button>
-        <h1 className="text-2xl font-black text-orange-800 uppercase tracking-tighter">Trocas da Aldeia</h1>
+        <h1 className="text-2xl font-black text-orange-800 uppercase tracking-tighter text-center flex-1">Trocas da Aldeia</h1>
         <div className="bg-yellow-400 border-b-4 border-yellow-600 rounded-xl px-4 py-2 font-black text-white shadow-md">🪙 {coins}</div>
       </header>
       <div className="p-4 md:p-8 max-w-4xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto pb-20">
@@ -615,7 +615,7 @@ export default function App() {
             const isCurrent = index === journeyStep;
             return (
               <div key={stage.id} className={`relative flex flex-col gap-4 items-start ${isCompleted ? 'opacity-100' : 'opacity-60 grayscale'}`}>
-                <div className={`absolute -left-[54px] w-14 h-14 rounded-full border-4 border-amber-100 flex items-center justify-center text-2xl z-10 shadow-xl ${isCurrent ? 'bg-amber-400 animate-pulse' : isCompleted ? 'bg-green-500 text-white' : 'bg-slate-300'}`}>{isCurrent ? '📍' : isCompleted ? <CheckCircle2 size={24} /> : '🔒'}</div>
+                <div className={`absolute -left-[54px] w-14 h-14 rounded-full border-4 border-amber-100 flex items-center justify-center text-2xl z-10 shadow-xl ${isCurrent ? 'bg-amber-400 animate-pulse' : isCompleted ? 'bg-green-500 text-white' : 'bg-slate-300'}`}>{isCurrent ? '📍' : isCompleted ? <CheckCircle2 size={32} /> : '🔒'}</div>
                 <div className={`bg-white p-8 rounded-[40px] shadow-lg border-4 w-full transition-all ${isCurrent ? 'border-amber-400 scale-105 ring-8 ring-amber-400/20' : isCompleted ? 'border-green-400' : 'border-slate-300'}`}>
                   <div className="bg-slate-50 px-4 py-1 rounded-full border-2 border-slate-100 inline-block mb-3 shadow-sm">
                     <h3 className="text-2xl font-black text-slate-800 uppercase leading-none">{stage.name}</h3>
@@ -704,7 +704,7 @@ export default function App() {
       <div className="min-h-screen bg-slate-100 p-4 md:p-10 animate-in fade-in">
         <div className="max-w-4xl mx-auto">
           <div className="flex justify-between items-center bg-white p-8 rounded-[40px] shadow-sm mb-8 border-2 border-slate-200">
-            <div><h1 className="text-3xl font-black text-slate-800 uppercase tracking-tighter leading-none">Painel de Controlo</h1><p className="text-slate-500 font-bold mt-2 uppercase text-xs tracking-widest">Plano Ativo: <strong className="text-sky-600">{userPlan}</strong></p></div>
+            <div><h1 className="text-3xl font-black text-slate-800 uppercase tracking-tighter leading-none">Painel de Controlo</h1><p className="text-slate-500 font-bold mt-2 uppercase text-xs tracking-widest">Plano Ativo: <strong className="text-sky-600">{userPlan || 'Grátis'}</strong></p></div>
             <button onClick={() => setScreen('map')} className="bg-slate-800 text-white px-8 py-3 rounded-2xl font-black uppercase text-xs hover:bg-slate-700 transition-colors">Voltar ao Jogo</button>
           </div>
 
@@ -732,19 +732,60 @@ export default function App() {
     );
   };
 
+  // --- NOVO TUTORIAL PARA CRIANÇAS ---
   const renderRules = () => (
-    <div className="min-h-screen bg-sky-100 flex flex-col animate-in fade-in">
-      <header className="sticky top-0 z-20 flex justify-between items-center p-6 bg-white/80 border-b-4 border-sky-200 shadow-sm"><button onClick={() => setScreen('map')} className="bg-slate-700 text-white font-black py-2 px-6 rounded-2xl border-b-4 border-slate-900 uppercase text-xs">Voltar</button><h1 className="text-2xl font-black text-sky-800 uppercase tracking-tighter text-center">Guia do Herói</h1><div className="w-20"></div></header>
-      <div className="flex-1 p-6 md:p-12 max-w-3xl mx-auto w-full pb-12"><div className="grid gap-8">
-          <div className="bg-white p-8 rounded-[40px] border-4 border-sky-200 shadow-lg flex gap-6 items-center">
-            <div className="text-5xl bg-sky-50 p-4 rounded-3xl">🎮</div>
-            <div><h2 className="text-xl font-black text-slate-800 uppercase leading-none mb-1">Aventuras Bíblicas</h2><p className="text-slate-600 font-bold leading-tight">Joga níveis de memória para ganhares moedas. No plano grátis podes jogar as primeiras 3 fases.</p></div>
+    <div className="min-h-screen bg-sky-50 flex flex-col animate-in fade-in overflow-y-auto pb-20">
+      <header className="sticky top-0 z-20 flex justify-between items-center p-6 bg-white border-b-4 border-sky-200 shadow-md">
+        <button onClick={() => setScreen('map')} className="bg-slate-700 text-white font-black py-2 px-6 rounded-2xl border-b-4 border-slate-900 uppercase text-xs">Voltar</button>
+        <h1 className="text-2xl font-black text-sky-800 uppercase tracking-tighter text-center leading-none">Tutorial do Jogo</h1>
+        <div className="w-20"></div>
+      </header>
+
+      <div className="flex-1 p-6 md:p-12 max-w-4xl mx-auto w-full">
+        <div className="text-center mb-10">
+            <h2 className="text-4xl font-black text-blue-900 mb-2 uppercase leading-none">Olá, Herói da Fé! 👋</h2>
+            <p className="text-blue-600 font-bold text-lg">Aprende a jogar as tuas Aventuras Bíblicas em 5 passos!</p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="bg-white p-8 rounded-[40px] border-4 border-blue-200 shadow-lg relative pt-14">
+            <div className="absolute -top-6 left-8 w-14 h-14 bg-blue-500 rounded-full flex items-center justify-center text-white font-black text-2xl border-4 border-white shadow-lg">1</div>
+            <div className="text-5xl mb-4 text-center">👤</div>
+            <h3 className="text-xl font-black text-blue-900 uppercase text-center mb-2">Escolhe o teu Herói</h3>
+            <p className="text-slate-600 font-medium text-center leading-tight">Clica no teu herói favorito para começar! Podes testar até 3 heróis no plano grátis.</p>
           </div>
-          <div className="bg-white p-8 rounded-[40px] border-4 border-yellow-200 shadow-lg flex gap-6 items-center">
-            <div className="text-5xl bg-yellow-50 p-4 rounded-3xl">🧑‍🌾</div>
-            <div><h2 className="text-xl font-black text-slate-800 uppercase leading-none mb-1">Servos de Deus</h2><p className="text-slate-600 font-bold leading-tight">Os Servos na Aldeia geram Lenha (🪵) sozinhos a cada 5 segundos para a tua construção!</p></div>
+
+          <div className="bg-white p-8 rounded-[40px] border-4 border-red-200 shadow-lg relative pt-14">
+            <div className="absolute -top-6 left-8 w-14 h-14 bg-red-500 rounded-full flex items-center justify-center text-white font-black text-2xl border-4 border-white shadow-lg">2</div>
+            <div className="text-5xl mb-4 text-center">🧠</div>
+            <h3 className="text-xl font-black text-red-900 uppercase text-center mb-2">Joga a Memória</h3>
+            <p className="text-slate-600 font-medium text-center leading-tight">Clica nos círculos do Mapa para jogar. Encontra os pares bíblicos para ganhar Moedas e Estrelas!</p>
           </div>
-        </div></div>
+
+          <div className="bg-white p-8 rounded-[40px] border-4 border-yellow-200 shadow-lg relative pt-14">
+            <div className="absolute -top-6 left-8 w-14 h-14 bg-yellow-500 rounded-full flex items-center justify-center text-white font-black text-2xl border-4 border-white shadow-lg">3</div>
+            <div className="text-5xl mb-4 text-center">📖</div>
+            <h3 className="text-xl font-black text-yellow-900 uppercase text-center mb-2">Usa a tua Bíblia</h3>
+            <p className="text-slate-600 font-medium text-center leading-tight">Se não souberes o par, usa a Pista Bíblica. Abre a tua Bíblia no versículo indicado para ver a resposta!</p>
+          </div>
+
+          <div className="bg-white p-8 rounded-[40px] border-4 border-green-200 shadow-lg relative pt-14">
+            <div className="absolute -top-6 left-8 w-14 h-14 bg-green-500 rounded-full flex items-center justify-center text-white font-black text-2xl border-4 border-white shadow-lg">4</div>
+            <div className="text-5xl mb-4 text-center">🏡</div>
+            <h3 className="text-xl font-black text-green-900 uppercase text-center mb-2">Cuida da Aldeia</h3>
+            <p className="text-slate-600 font-medium text-center leading-tight">Usa as tuas moedas na Aldeia. Planta trigo, árvores e animais. Os Servos 🧑‍🌾 geram Lenha 🪵 para ti!</p>
+          </div>
+
+          <div className="bg-white p-8 rounded-[40px] border-4 border-amber-200 shadow-lg relative pt-14 md:col-span-2">
+            <div className="absolute -top-6 left-8 w-14 h-14 bg-amber-500 rounded-full flex items-center justify-center text-white font-black text-2xl border-4 border-white shadow-lg">5</div>
+            <div className="text-5xl mb-4 text-center">🧭</div>
+            <h3 className="text-xl font-black text-amber-900 uppercase text-center mb-2">A Grande Jornada</h3>
+            <p className="text-slate-600 font-medium text-center leading-tight">Ganha recursos na Aldeia para viajares na Jornada da Fé! Começa em Ur dos Caldeus e tenta chegar ao Reino!</p>
+          </div>
+        </div>
+
+        <button onClick={() => setScreen('map')} className="mt-12 w-full bg-blue-600 text-white font-black py-6 rounded-[30px] shadow-xl text-2xl uppercase tracking-widest active:translate-y-2 transition-all">Começar a Jogar! 🚀</button>
+      </div>
     </div>
   );
 
